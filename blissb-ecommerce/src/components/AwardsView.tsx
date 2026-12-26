@@ -54,7 +54,7 @@ export function AwardsView({ photos }: { photos: AwardPhotoView[] }) {
                     Top 5 GA Dessert Wars
                   </h2>
                   <div className="text-6xl md:text-8xl font-bold text-brand-accent mb-3 leading-none">
-                    2024
+                    2023
                   </div>
                   <p className="text-brand-muted text-sm md:text-base">
                     Recognized among the top five desserts in Georgia's biggest sweet competition.
