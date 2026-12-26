@@ -16,7 +16,7 @@ An online storefront for Bliss-B Desserts, a small-batch bakery based in Braselt
 
 ## Positioning
 
-An artisanal, small-batch home bakery (not a mass-market or wholesale operation), with public recognition — Top 5 in Georgia's biggest dessert competition (2024) and Top 20 desserts nationally (2023) — competing on craft and personal service rather than price or scale.
+An artisanal, small-batch home bakery (not a mass-market or wholesale operation), with public recognition — Top 5 in Georgia's biggest dessert competition (2023) and Top 20 desserts nationally (2023) — competing on craft and personal service rather than price or scale.
 
 ## Operating Context
 
@@ -45,7 +45,7 @@ An artisanal, small-batch home bakery (not a mass-market or wholesale operation)
 ## Evidence on Hand
 
 - Real product catalog and images live in Strapi Cloud (categories: cookies, cakes, desserts), fetched live — no placeholder/fake product data should be introduced.
-- Public awards claims already on the live site: "Top 5" in Georgia's biggest dessert competition (2024) and "Top 20 desserts across the country" (2023). Treat these as existing, real claims to preserve, not to be invented or embellished further.
+- Public awards claims already on the live site: "Top 5" in Georgia's biggest dessert competition (2023) and "Top 20 desserts across the country" (2023). Treat these as existing, real claims to preserve, not to be invented or embellished further.
 - Do not fabricate testimonials, pricing tiers, or additional awards beyond what's already confirmed above.
 
 ## Product Principles
