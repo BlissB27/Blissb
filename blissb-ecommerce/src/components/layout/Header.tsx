@@ -119,18 +119,22 @@ export default function Header() {
                   width={300}
                   height={200}
                   alt="logo"
-                  className="h-14 lg:h-20 w-auto"
+                  className="h-14 max-[359px]:h-11 md:h-18 lg:h-20 xl:h-26 w-auto"
                   style={{ width: 'auto' }}
                   priority
                 />
-                <Image
-                  src="/img/blisbpremio.png"
-                  width={79}
-                  height={112}
-                  alt="Best of Georgia 2025"
-                  className="block h-14 lg:h-28 w-auto"
-                  style={{ width: 'auto' }}
-                />
+                <span className="flex shrink-0 items-center gap-1 xl:gap-1.5">
+                  {["2025", "2026"].map((year) => (
+                    <Image
+                      key={year}
+                      src={`/img/best-of-georgia-${year}-seal.svg`}
+                      width={70}
+                      height={70}
+                      alt={`Voted Best of Georgia ${year}`}
+                      className="block size-[38px] max-[359px]:size-[30px] md:size-[45px] lg:size-12 xl:size-[70px]"
+                    />
+                  ))}
+                </span>
               </Link>
 
               <div className="lg:hidden">
@@ -142,7 +146,7 @@ export default function Header() {
             </div>
 
 
-            <nav className="hidden lg:flex gap-6 items-center">
+            <nav className="hidden lg:flex gap-0 xl:gap-4 items-center whitespace-nowrap">
               {NAV.map((item) => {
                 const isActive =
                   item.href === "/"
