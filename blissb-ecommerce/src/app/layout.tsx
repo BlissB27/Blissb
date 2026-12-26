@@ -48,8 +48,8 @@ export const viewport: Viewport = {
   themeColor: "#9B562C",
 };
 
-// LocalBusiness/Bakery structured data — lets Google show hours, address, and
-// phone directly in search results and ties the site to the Business Profile.
+// LocalBusiness/Bakery structured data — tells Google the city, service area,
+// and phone. No street address or hours: there is no storefront open to the public.
 const BUSINESS_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "Bakery",
@@ -59,15 +59,14 @@ const BUSINESS_JSON_LD = {
   telephone: "+1-470-883-5035",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "111 Manor Way",
     addressLocality: "Braselton",
     addressRegion: "GA",
-    postalCode: "30517",
     addressCountry: "US",
   },
-  openingHoursSpecification: [
-    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "19:00" },
-    { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "10:00", closes: "18:00" },
+  areaServed: [
+    { "@type": "City", name: "Braselton, Georgia" },
+    { "@type": "AdministrativeArea", name: "Gwinnett County, Georgia" },
+    { "@type": "AdministrativeArea", name: "Barrow County, Georgia" },
   ],
   sameAs: ["https://instagram.com/blissb.bakery", "https://tiktok.com/@blissb.bakery"],
 };
