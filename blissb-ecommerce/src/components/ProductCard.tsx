@@ -97,7 +97,7 @@ export function ProductCard({ product }: ProductCardProps) {
         {/* Content */}
         <div className="flex flex-1 flex-col gap-2 p-4">
           <Link href={getProductUrl(product)}>
-            <h3 className="font-display text-base font-semibold text-brand-text line-clamp-1 hover:text-brand-brown transition-colors">
+            <h3 className="font-display text-base font-semibold text-brand-text line-clamp-2 hover:text-brand-brown transition-colors">
               {product.name}
             </h3>
           </Link>
