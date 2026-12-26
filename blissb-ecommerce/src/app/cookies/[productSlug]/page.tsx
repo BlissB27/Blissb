@@ -30,7 +30,10 @@ export async function generateMetadata({
   const product = await resolveProduct(productSlug);
   if (!product || product.category !== "cookies") return {};
 
-  const title = `${product.name} | Bliss-B Desserts`;
+  const title =
+    product.slug === "cookie-cake"
+      ? "Cookie Cake in Braselton, GA | Bliss-B Desserts"
+      : `${product.name} | Handmade in Braselton, GA | Bliss-B Desserts`;
   const description = product.description || `${product.name} — handcrafted in Braselton, GA.`;
   const url = getProductUrl(product);
   const image = getProductImageSrc(product.image);
