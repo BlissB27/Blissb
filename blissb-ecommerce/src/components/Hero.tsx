@@ -21,19 +21,10 @@ export function Hero() {
             transition={{ type: 'spring', damping: 25, stiffness: 300, delay: 0.1, duration: 0.6 }}
             className="mb-4 flex items-center justify-center md:justify-start gap-2"
           >
-            <Image
-              src="/img/blisbpremio.png"
-              width={40}
-              height={27}
-              alt=""
-              aria-hidden="true"
-              className="h-7 w-auto"
-              style={{ width: 'auto' }}
-            />
             <span className="text-sm font-medium text-brand-brown text-center md:text-left">
-              <span className="block md:hidden">Best of Georgia 2025</span>
-              <span className="hidden md:inline">Best of Georgia 2025 &middot; Top 5 Dessert Wars 2023</span>
-              <span className="block md:hidden">Top 5 Dessert Wars 2023</span>
+              <span className="block xl:hidden">Best of Georgia 2025 and 2026</span>
+              <span className="hidden xl:inline">Best of Georgia 2025 and 2026 &middot; Top 5 Dessert Wars 2023</span>
+              <span className="block xl:hidden">Top 5 Dessert Wars 2023</span>
             </span>
           </motion.div>
 
