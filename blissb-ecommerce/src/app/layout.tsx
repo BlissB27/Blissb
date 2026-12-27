@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { MotionConfig } from "framer-motion";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 
@@ -86,6 +87,7 @@ export default function RootLayout({
         <MotionConfig reducedMotion="user">
           <SiteChrome>{children}</SiteChrome>
         </MotionConfig>
+        <Analytics />
       </body>
     </html>
   );
