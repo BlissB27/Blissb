@@ -17,6 +17,7 @@ import { FlavorSelector } from "@/components/FlavorSelector";
 import { WaveDivider } from "@/components/WaveDivider";
 import { JsonLd } from "@/components/JsonLd";
 import { isOutOfStock } from "@/lib/stock";
+import { getMessageMaxLength } from "@/lib/messageLimits";
 import { buildProductJsonLd, buildBreadcrumbJsonLd } from "@/lib/jsonLd";
 import { getProductUrl } from "@/lib/productUrl";
 
@@ -44,7 +45,9 @@ type ProductDetailPageProps = {
 // so a missing/mis-categorized product can return a real HTTP 404 or redirect
 // before this ever renders. This component only owns page interactivity.
 export function ProductDetailPage({ product, allProducts }: ProductDetailPageProps) {
-  const { addItem } = useCartStore();
+  const { addItem, setItemMessage } = useCartStore();
+  const [message, setMessage] = useState("");
+  const messageMax = getMessageMaxLength(product.category, product.slug);
   const [selectedQuantity, setSelectedQuantity] = useState<number>(1);
   const [selectedImage, setSelectedImage] = useState(0);
   const [boxFlavors, setBoxFlavors] = useState<BoxFlavor[] | null>(null);
@@ -106,6 +109,9 @@ export function ProductDetailPage({ product, allProducts }: ProductDetailPagePro
     if (!result.success) {
       setErrorMessage(result.error ?? "Couldn't add this item to your cart.");
       return false;
+    }
+    if (messageMax !== null && message.trim().length > 0) {
+      setItemMessage(product.id, message.trim());
     }
     return true;
   };
@@ -253,6 +259,31 @@ export function ProductDetailPage({ product, allProducts }: ProductDetailPagePro
                 targetQuantity={product.isSoldInBox ? (product.boxSize as number) : undefined}
                 onSelectionChange={setBoxFlavors}
               />
+            )}
+
+            {messageMax !== null && !hasFlavorSelector && (
+              <div className="mb-6">
+                <label htmlFor="product-message" className="text-sm text-brand-muted mb-2 block">
+                  {product.category === "cakes"
+                    ? "Message in chocolate (optional):"
+                    : "Message in chocolate letters (optional, up to " + messageMax + " letters):"}
+                </label>
+                <input
+                  id="product-message"
+                  type="text"
+                  value={message}
+                  maxLength={messageMax}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder={product.category === "cakes" ? 'e.g. "Happy Birthday"' : 'e.g. "LOVE"'}
+                  className="w-full rounded-lg border border-brand-border px-3 py-2 text-sm"
+                />
+                <p className="text-xs text-brand-muted mt-1">
+                  {product.category === "cakes"
+                    ? "Piped in chocolate on your cake."
+                    : "Leave empty for LOVE."}{" "}
+                  {message.length}/{messageMax}
+                </p>
+              </div>
             )}
 
             <div className="mb-6">
