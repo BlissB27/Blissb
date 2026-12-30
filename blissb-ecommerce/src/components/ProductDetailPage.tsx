@@ -100,6 +100,10 @@ export function ProductDetailPage({ product, allProducts }: ProductDetailPagePro
         setErrorMessage(result.error ?? "Couldn't add this item to your cart.");
         return false;
       }
+      if (messageMax !== null && !product.isSoldInBox && message.trim().length > 0) {
+        const flavor = boxFlavors[0]?.flavor;
+        setItemMessage(flavor ? `${product.id}-${flavor}` : product.id, message.trim());
+      }
       setBoxFlavors(null);
       setFlavorSelectorKey((k) => k + 1);
       return true;
@@ -261,7 +265,7 @@ export function ProductDetailPage({ product, allProducts }: ProductDetailPagePro
               />
             )}
 
-            {messageMax !== null && !hasFlavorSelector && (
+            {messageMax !== null && !product.isSoldInBox && (
               <div className="mb-6">
                 <label htmlFor="product-message" className="text-sm text-brand-muted mb-2 block">
                   {product.category === "cakes"
