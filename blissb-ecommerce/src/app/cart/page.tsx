@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, ChevronDown, Minus, Pencil, Plus, X } from 'lucide-react';
-import { useCartStore, type CartItem, CAKE_MESSAGE_MAX_LENGTH } from '@/store/cartStore';
+import { useCartStore, type CartItem } from '@/store/cartStore';
+import { getMessageMaxLength } from '@/lib/messageLimits';
 import { useHydrated } from '@/hooks/useHydrated';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -179,8 +180,8 @@ export default function CartPage() {
                       </button>
                     </div>
 
-                    {/* Mensaje en chocolate — solo para cakes, se edita únicamente acá en /cart */}
-                    {item.product.category === 'cakes' && (
+                    {/* Mensaje en chocolate — cakes y Brownie, se edita únicamente acá en /cart */}
+                    {getMessageMaxLength(item.product.category, item.product.slug) !== null && (
                       <div className="border-t border-brand-border px-4 pb-3">
                         <button
                           type="button"
@@ -221,15 +222,19 @@ export default function CartPage() {
                                 <textarea
                                   value={item.message ?? ''}
                                   onChange={(e) => setItemMessage(item.id, e.target.value)}
-                                  maxLength={CAKE_MESSAGE_MAX_LENGTH}
+                                  maxLength={getMessageMaxLength(item.product.category, item.product.slug) ?? 0}
                                   rows={2}
-                                  placeholder={'e.g. "Happy Birthday"'}
+                                  placeholder={item.product.category === 'cakes' ? 'e.g. "Happy Birthday"' : 'e.g. "LOVE"'}
                                   className="w-full resize-none rounded-lg border border-brand-border bg-brand-bg px-3 py-2 text-sm text-brand-text placeholder:text-brand-muted focus:border-brand-brown focus:outline-none"
                                 />
                                 <div className="mt-1 flex items-center justify-between text-xs text-brand-muted">
-                                  <span>Piped in chocolate on your cake.</span>
                                   <span>
-                                    {(item.message?.length ?? 0)}/{CAKE_MESSAGE_MAX_LENGTH}
+                                    {item.product.category === 'cakes'
+                                      ? 'Piped in chocolate on your cake.'
+                                      : 'Chocolate letters on your brownie. Leave empty for LOVE.'}
+                                  </span>
+                                  <span>
+                                    {(item.message?.length ?? 0)}/{getMessageMaxLength(item.product.category, item.product.slug) ?? 0}
                                   </span>
                                 </div>
                               </div>
