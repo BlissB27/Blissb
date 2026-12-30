@@ -1,4 +1,5 @@
 import { getProductByIdAsync } from '@/data/products';
+import { getMessageMaxLength } from './messageLimits';
 
 // Compact per-item snapshot stashed in the PaymentIntent's metadata (see
 // chunkMetadata in lib/stripe.ts). A PaymentIntent has no line_items like a
@@ -14,9 +15,8 @@ export type CompactItem = {
   m?: string; // Mensaje corto en chocolate (solo cakes)
 };
 
-// Igual que CAKE_MESSAGE_MAX_LENGTH en el store — se re-aplica en el servidor
-// para no confiar en el largo que mande el cliente.
-const CAKE_MESSAGE_MAX_LENGTH = 13;
+// El largo máximo por producto vive en lib/messageLimits.ts — se re-aplica en el
+// servidor para no confiar en el largo que mande el cliente.
 
 // 🔒 Re-validates every item against Strapi (price/stock/flavor selection) —
 // shared by /api/checkout (which charges the customer) and /api/tax-quote
@@ -90,12 +90,13 @@ export async function validateAndPriceItems(items: any[]): Promise<{
           throw new Error('One or more items in your cart are currently unavailable. Please remove them and try again.');
         }
 
-        // El mensaje en chocolate solo aplica a cakes — se ignora en cualquier
-        // otro producto aunque el cliente lo mande.
+        // El mensaje en chocolate solo aplica a cakes y al Brownie — se ignora en
+        // cualquier otro producto aunque el cliente lo mande.
         const rawMessage = typeof item.message === 'string' ? item.message.trim() : '';
+        const messageMax = getMessageMaxLength(strapiProduct.category, strapiProduct.slug);
         const message =
-          strapiProduct.category === 'cakes' && rawMessage.length > 0
-            ? rawMessage.slice(0, CAKE_MESSAGE_MAX_LENGTH)
+          messageMax !== null && rawMessage.length > 0
+            ? rawMessage.slice(0, messageMax)
             : undefined;
 
         return {
