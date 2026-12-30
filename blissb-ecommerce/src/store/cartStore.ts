@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import type { Product } from '@/data/products';
 import { getProductImageSrc } from '@/lib/productImage';
 import { FREE_SHIPPING_SUBTOTAL_THRESHOLD } from '@/lib/deliveryPricing';
+import { getMessageMaxLength } from '@/lib/messageLimits';
 
 export type BoxFlavor = {
   flavor: string;
@@ -20,7 +21,7 @@ export type CartItem = {
 
 // Tope del mensaje en chocolate: alcanza para un nombre corto o "Happy Birthday",
 // no para personalización libre.
-export const CAKE_MESSAGE_MAX_LENGTH = 13;
+export { CAKE_MESSAGE_MAX_LENGTH } from '@/lib/messageLimits';
 
 export type AddItemOptions = {
   quantity?: number;
@@ -228,7 +229,10 @@ export const useCartStore = create<CartStore>()(
       },
       
       setItemMessage: (productId, message) => {
-        const trimmed = message.slice(0, CAKE_MESSAGE_MAX_LENGTH);
+        const target = get().items.find((i) => i.id === productId);
+        const max =
+          getMessageMaxLength(target?.product.category, target?.product.slug) ?? 0;
+        const trimmed = message.slice(0, max);
         set((state) => ({
           items: state.items.map((item) =>
             item.id === productId
