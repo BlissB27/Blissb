@@ -1,20 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AddToCartButton } from "@/components/AddToCartButton";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { FlavorSelector } from "@/components/FlavorSelector";
-import { useProductAddToCart } from "@/hooks/useProductAddToCart";
 import type { Product } from "@/data/products";
 import { toSentenceCase } from "@/lib/text";
+import { getProductUrl } from "@/lib/productUrl";
 
 type CakeFeatureSectionProps = {
   product: Product;
@@ -24,16 +17,8 @@ type CakeFeatureSectionProps = {
 
 export function CakeFeatureSection({ product, index }: CakeFeatureSectionProps) {
   const isReversed = index % 2 === 1;
-  const {
-    hasFlavorSelector,
-    isOptionsOpen,
-    setIsOptionsOpen,
-    boxFlavors,
-    setBoxFlavors,
-    errorMessage,
-    handleAddToCart,
-    handleConfirmOptions,
-  } = useProductAddToCart(product);
+  const hasFlavorSelector = !!product.flavors && product.flavors.length > 0;
+  const productUrl = getProductUrl(product);
 
   return (
     <section id={index === 0 ? "cakes" : undefined} className="bg-white">
@@ -46,13 +31,15 @@ export function CakeFeatureSection({ product, index }: CakeFeatureSectionProps) 
             transition={{ type: "spring", damping: 25, stiffness: 300, duration: 0.6 }}
             className={`relative aspect-square w-full overflow-hidden rounded-2xl shadow-lg ${isReversed ? "md:order-2" : ""}`}
           >
-            <Image
-              src={product.image}
-              alt={product.name}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 90vw, 480px"
-            />
+            <Link href={productUrl} className="absolute inset-0" aria-label={product.name}>
+              <Image
+                src={product.image}
+                alt={product.name}
+                fill
+                className="object-cover"
+                sizes="(max-width: 768px) 90vw, 480px"
+              />
+            </Link>
             {product.isOnOffer && (
               <Badge className="absolute top-4 left-4 bg-brand-accent text-white text-xs font-medium">
                 Seasonal
@@ -68,7 +55,9 @@ export function CakeFeatureSection({ product, index }: CakeFeatureSectionProps) 
             className={isReversed ? "md:order-1" : ""}
           >
             <h2 className="text-3xl md:text-4xl font-bold text-brand-text leading-tight mb-3">
-              {product.name}
+              <Link href={productUrl} className="hover:text-brand-brown transition-colors">
+                {product.name}
+              </Link>
             </h2>
             {product.description && (
               <p className="text-brand-muted text-base leading-relaxed mb-4">{product.description}</p>
@@ -93,50 +82,14 @@ export function CakeFeatureSection({ product, index }: CakeFeatureSectionProps) 
               )}
             </div>
 
-            <Button size="lg" onClick={() => handleAddToCart()}>
-              {hasFlavorSelector ? "Choose Your Flavor" : "Add to Cart"}
+            <Button asChild size="lg">
+              <Link href={productUrl}>
+                {hasFlavorSelector ? "Choose Your Flavor" : "Order Now"}
+              </Link>
             </Button>
-
-            {errorMessage && (
-              <p role="alert" className="text-sm text-red-600 mt-3">
-                {errorMessage}
-              </p>
-            )}
           </motion.div>
         </div>
       </div>
-
-      <Dialog open={isOptionsOpen} onOpenChange={setIsOptionsOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-brand-brown">{product.name}</DialogTitle>
-          </DialogHeader>
-
-          {hasFlavorSelector && (
-            <FlavorSelector
-              flavors={product.flavors ?? []}
-              flavorOptions={product.flavorOptions}
-              fixedTarget={false}
-              onSelectionChange={setBoxFlavors}
-            />
-          )}
-
-          {errorMessage && (
-            <p role="alert" className="text-sm text-red-600">
-              {errorMessage}
-            </p>
-          )}
-
-          <AddToCartButton
-            onAdd={handleConfirmOptions}
-            onAnimationComplete={() => setIsOptionsOpen(false)}
-            disabled={hasFlavorSelector ? !boxFlavors : false}
-            className="w-full"
-          >
-            Add to Cart
-          </AddToCartButton>
-        </DialogContent>
-      </Dialog>
     </section>
   );
 }
