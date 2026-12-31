@@ -6,6 +6,7 @@ import { getDeliveryQuote, FREE_SHIPPING_SUBTOTAL_THRESHOLD } from '@/lib/delive
 import { validateCoupon } from '@/lib/coupons';
 import { validateAndPriceItems } from '@/lib/orderValidation';
 import { buildTaxAddress, calculateOrderTax } from '@/lib/stripeTax';
+import { isStoreClosed, STORE_CLOSED_MESSAGE } from '@/lib/storeClosure';
 
 const SHIPPING_COST = 15;
 
@@ -29,6 +30,9 @@ async function validateDeliveryFee(
 }
 
 export async function POST(request: NextRequest) {
+  if (isStoreClosed()) {
+    return NextResponse.json({ error: STORE_CLOSED_MESSAGE }, { status: 403 });
+  }
   try {
     const { items, customerInfo, deliveryInfo, deliveryAddress, shippingAddress, billingAddress, couponCode, specialMessage } = await request.json();
 
