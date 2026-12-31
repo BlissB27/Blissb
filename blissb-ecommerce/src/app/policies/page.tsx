@@ -42,7 +42,7 @@ const POLICY_SECTIONS: PolicySection[] = [
     title: 'Local Delivery',
     items: [
       <>
-        We deliver within a <strong className="text-brand-text">25-mile radius</strong> of our bakery in Braselton.
+        We deliver within a <strong className="text-brand-text">25-mile radius</strong> of our pickup location in Braselton.
         Enter your address at checkout to see your exact delivery fee, calculated by real driving distance.
       </>,
       <>
