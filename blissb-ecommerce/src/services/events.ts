@@ -7,6 +7,10 @@ export type EventItem = {
   flyer: string;
   date?: string;
   location?: string;
+  /** Hora de fin (HH:mm:ss.SSS), opcional — solo para mostrar el rango de pickup. */
+  endTime?: string;
+  /** Si es false, el evento no ofrece pickup en el checkout. Por defecto true. */
+  pickupAtEvent?: boolean;
 };
 
 // populate=* no baja el archivo de media anidado en Strapi v5; el flyer se pide explícito.
@@ -23,6 +27,8 @@ function transformEvent(e: any): EventItem {
     flyer: getStrapiMediaUrl(e.flyer?.url || ''),
     date: e.date || undefined,
     location: e.location || undefined,
+    endTime: e.endTime || undefined,
+    pickupAtEvent: e.pickupAtEvent !== false,
   };
 }
 
