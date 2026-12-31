@@ -54,7 +54,7 @@ const POLICY_SECTIONS: PolicySection[] = [
         distance, as long as it&apos;s within the 25-mile radius.
       </>,
       <>
-        Beyond 25 miles, local delivery isn&apos;t available — please choose nationwide shipping or in-store pickup
+        Beyond 25 miles, local delivery isn&apos;t available — please choose nationwide shipping or local pickup
         instead.
       </>,
     ],
