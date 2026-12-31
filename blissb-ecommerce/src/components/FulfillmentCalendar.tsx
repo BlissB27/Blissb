@@ -7,6 +7,10 @@ type Props = {
   windows: FulfillmentWindow[];
   selectedDate: string;
   onSelect: (dateISO: string) => void;
+  /** Dates that have an event pickup option — marked with a small dot. */
+  eventDates?: Set<string>;
+  /** Overrides the time shown under the strip (e.g. when pickup is at an event). */
+  windowOverride?: string;
 };
 
 const utcNoon = (iso: string) => new Date(`${iso}T12:00:00Z`);
@@ -15,7 +19,7 @@ const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
 
 // Food-ordering style date picker: a swipeable row of date cards, earliest first.
 // Not a month grid — the customer just taps the day they want.
-export function FulfillmentCalendar({ title, windows, selectedDate, onSelect }: Props) {
+export function FulfillmentCalendar({ title, windows, selectedDate, onSelect, eventDates, windowOverride }: Props) {
   if (windows.length === 0) return null;
   const options = windows.slice(0, 14);
   const selected = options.find((w) => w.date === selectedDate) ?? options[0];
@@ -44,13 +48,22 @@ export function FulfillmentCalendar({ title, windows, selectedDate, onSelect }: 
               </span>
               <span className="text-xl font-semibold leading-tight">{fmt(w.date, { day: "numeric" })}</span>
               <span className={`text-[11px] ${isSelected ? "text-white/80" : "text-brand-muted"}`}>{fmt(w.date, { month: "short" })}</span>
+              {eventDates?.has(w.date) && (
+                <span className={`mt-1 h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white" : "bg-brand-brown"}`} aria-label="Event pickup available" />
+              )}
             </button>
           );
         })}
       </div>
 
+      {eventDates && eventDates.size > 0 && (
+        <p className="flex items-center gap-1.5 text-xs text-brand-muted">
+          <span className="h-1.5 w-1.5 rounded-full bg-brand-brown" /> Pickup at one of our events available
+        </p>
+      )}
+
       <p className="text-sm font-medium text-brand-text">
-        {fmt(selected.date, { weekday: "long", month: "long", day: "numeric" })}, {selected.window}
+        {fmt(selected.date, { weekday: "long", month: "long", day: "numeric" })}, {windowOverride ?? selected.window}
       </p>
     </div>
   );
