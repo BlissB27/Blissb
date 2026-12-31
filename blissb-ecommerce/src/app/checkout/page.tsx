@@ -22,7 +22,9 @@ import { calculateProcessingFee } from '@/lib/orderFees';
 import { getProductImageSrc } from '@/lib/productImage';
 import { toSentenceCase } from '@/lib/text';
 import { isAddressComplete, joinAddress } from '@/lib/address';
-import { isStoreClosed, STORE_CLOSED_MESSAGE } from '@/lib/storeClosure';
+import { usePickupEvents } from '@/hooks/usePickupEvents';
+import { getAvailableWindows } from '@/lib/deliverySchedule';
+import { resolvePickup } from '@/lib/pickupEvents';
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
@@ -492,6 +494,7 @@ export default function CheckoutPage() {
     shippingAddressSameAsBilling,
     deliveryDate,
     pickupDate,
+    pickupEventId,
     setBillingAddress,
   } = useDeliveryStore();
 
@@ -525,6 +528,7 @@ export default function CheckoutPage() {
   const total = subtotal - discountAmount + deliveryFee + taxAmount + processingFee;
 
   const fulfillment = getFulfillmentOptions(new Date(), blockedDates, { delivery: deliveryDate, pickup: pickupDate });
+  const pickupEvents = usePickupEvents();
 
   useEffect(() => {
     if (!hydrated) return;
@@ -675,14 +679,29 @@ export default function CheckoutPage() {
 
   const buildRequestBody = (): CheckoutRequestBody => {
     const window_ = selectedType !== 'shipping' ? fulfillment[selectedType] : null;
+    const pickupResolved =
+      selectedType === 'pickup'
+        ? resolvePickup(
+            fulfillment.pickup,
+            pickupDate,
+            pickupEventId,
+            new Set(getAvailableWindows('pickup', new Date(), blockedDates).map((w) => w.date)),
+            pickupEvents
+          )
+        : null;
     return {
       items,
       customerInfo,
       deliveryInfo: {
         type: selectedType,
-        address: selectedType === 'delivery' ? joinAddress(effectiveDeliveryAddress) : '',
-        date: window_?.date ?? '',
-        time: window_?.window ?? '',
+        address:
+          selectedType === 'delivery'
+            ? joinAddress(effectiveDeliveryAddress)
+            : pickupResolved?.kind === 'event'
+              ? pickupResolved.label
+              : '',
+        date: pickupResolved?.date ?? window_?.date ?? '',
+        time: pickupResolved?.window ?? window_?.window ?? '',
         fee: deliveryFee,
       },
       deliveryAddress: selectedType === 'delivery' ? effectiveDeliveryAddress : undefined,
@@ -691,17 +710,6 @@ export default function CheckoutPage() {
       couponCode: appliedCoupon?.code,
     };
   };
-
-  if (hydrated && isStoreClosed()) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-brand-bg px-6">
-        <div className="text-center max-w-md">
-          <p className="text-brand-text mb-6">{STORE_CLOSED_MESSAGE}</p>
-          <Link href="/" className="underline text-brand-brown">Back to the shop</Link>
-        </div>
-      </div>
-    );
-  }
 
   if (!hydrated || isLoading) {
     return (

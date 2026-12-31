@@ -32,6 +32,13 @@
     },
     "location": {
       "type": "string"
+    },
+    "endTime": {
+      "type": "time"
+    },
+    "pickupAtEvent": {
+      "type": "boolean",
+      "default": true
     }
   }
 }

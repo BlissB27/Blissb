@@ -12,6 +12,7 @@
 //   (shipping-only) — flagged as an interpretation, not a confirmed rule, until the owner confirms it.
 
 import { BAKERY_TIMEZONE } from "@/lib/bakeryLocation";
+import { FIRST_FULFILLMENT_DATE } from "@/lib/storeClosure";
 
 const CUTOFF_HOUR = 14; // 2:00 PM, bakery local time
 
@@ -75,7 +76,7 @@ export function getAvailableWindows(
   const windows: FulfillmentWindow[] = [];
   for (let offset = 0; offset <= horizonDays; offset++) {
     const { dateISO, weekday } = dateStringForOffset(bakeryNow.dateISO, offset);
-    if (blocked.has(dateISO)) continue;
+    if (blocked.has(dateISO) || dateISO < FIRST_FULFILLMENT_DATE) continue;
     if (!isOpenDay(type, weekday)) continue;
     if (offset === 0 && cutoffPassedToday) continue;
     windows.push({
@@ -100,7 +101,7 @@ function findNextWindow(type: FulfillmentType, now: Date, blockedDates: Set<stri
 
     // Días bloqueados manualmente por la dueña (Strapi): no se ofrece delivery
     // ni pickup ese día. Shipping (UPS) no se ve afectado.
-    if (blockedDates.has(dateISO)) continue;
+    if (blockedDates.has(dateISO) || dateISO < FIRST_FULFILLMENT_DATE) continue;
 
     if (isOpenDay(type, weekday)) {
       if (isFirstDay && cutoffPassedToday) continue; // today's window already closed

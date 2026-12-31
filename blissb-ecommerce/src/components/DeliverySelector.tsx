@@ -6,6 +6,9 @@ import { AddressFields } from "@/components/AddressFields";
 import { useDeliveryStore, type DeliveryType, type ShippingAddress } from "@/store/deliveryStore";
 import { getAvailableWindows, getFulfillmentOptions } from "@/lib/deliverySchedule";
 import { FulfillmentCalendar } from "@/components/FulfillmentCalendar";
+import { usePickupEvents } from "@/hooks/usePickupEvents";
+import { resolvePickup } from "@/lib/pickupEvents";
+import type { FulfillmentWindow } from "@/lib/deliverySchedule";
 import { PICKUP_ADDRESS } from "@/lib/bakeryLocation";
 import { isAddressComplete, joinAddress } from "@/lib/address";
 import { AlertCircle, CheckCircle2, MapPin, Package, ShoppingBag, Truck, type LucideIcon } from "lucide-react";
@@ -65,7 +68,9 @@ export function DeliverySelector({ subtotal, shippingCost, blockedDates = [], on
     setDeliveryType,
     deliveryDate,
     pickupDate,
+    pickupEventId,
     setFulfillmentDate,
+    setPickupEvent,
     setDeliveryAddress,
     setDeliveryAddressSameAsBilling,
     setShippingAddress,
@@ -78,6 +83,28 @@ export function DeliverySelector({ subtotal, shippingCost, blockedDates = [], on
   const now = new Date();
   const fulfillment = getFulfillmentOptions(now, blockedDates, { delivery: deliveryDate, pickup: pickupDate });
   const shipDate = getNextShipDate(new Date());
+
+  // Pickup can also happen at one of our events: event days are added to the date strip
+  // (even when the bakery itself isn't open that day) and offer an "at the event" choice.
+  const pickupEvents = usePickupEvents();
+  const bakeryPickupWindows = getAvailableWindows("pickup", now, blockedDates);
+  const bakeryPickupDates = new Set(bakeryPickupWindows.map((w) => w.date));
+  const eventDates = new Set(pickupEvents.map((e) => e.date));
+  const pickupStrip: FulfillmentWindow[] = [
+    ...bakeryPickupWindows,
+    ...pickupEvents
+      .filter((e) => !bakeryPickupDates.has(e.date))
+      .filter((e, i, arr) => arr.findIndex((x) => x.date === e.date) === i)
+      .map((e) => ({
+        type: "pickup" as const,
+        date: e.date,
+        dayName: "",
+        window: e.window,
+        isToday: false,
+      })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  const resolvedPickup = resolvePickup(fulfillment.pickup, pickupDate, pickupEventId, bakeryPickupDates, pickupEvents);
+  const eventsOnPickupDate = pickupEvents.filter((e) => e.date === resolvedPickup.date);
 
   // Defaults to the billing address collected up top — only the override
   // (when the customer says "use a different address") needs entering fresh.
@@ -183,28 +210,75 @@ export function DeliverySelector({ subtotal, shippingCost, blockedDates = [], on
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="max-w-md rounded-lg border border-brand-border bg-brand-bg p-3 space-y-3"
           >
-            <div>
+            <FulfillmentCalendar
+              title="Choose your pickup date"
+              windows={pickupStrip}
+              selectedDate={resolvedPickup.date}
+              onSelect={(d) => setFulfillmentDate("pickup", d)}
+              eventDates={eventDates}
+              windowOverride={resolvedPickup.window}
+            />
+
+            {eventsOnPickupDate.length > 0 && (
+              <div className="space-y-2" role="radiogroup" aria-label="Pickup location">
+                {bakeryPickupDates.has(resolvedPickup.date) && (
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={resolvedPickup.kind === "bakery"}
+                    onClick={() => setPickupEvent(null)}
+                    className={`w-full rounded-xl border px-3 py-2 text-left text-sm transition-colors ${
+                      resolvedPickup.kind === "bakery" ? "border-brand-brown bg-brand-brown/5" : "border-brand-border bg-white hover:border-brand-brown/40"
+                    }`}
+                  >
+                    <span className="block font-medium text-brand-text">At our bakery</span>
+                    <span className="block text-brand-muted">{fulfillment.pickup.window}</span>
+                  </button>
+                )}
+                {eventsOnPickupDate.map((e) => {
+                  const active = resolvedPickup.kind === "event" && resolvedPickup.event.id === e.id;
+                  return (
+                    <button
+                      key={e.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setPickupEvent(e.id)}
+                      className={`w-full rounded-xl border px-3 py-2 text-left text-sm transition-colors ${
+                        active ? "border-brand-brown bg-brand-brown/5" : "border-brand-border bg-white hover:border-brand-brown/40"
+                      }`}
+                    >
+                      <span className="block font-medium text-brand-text">At {e.title}</span>
+                      <span className="block text-brand-muted">
+                        {e.window}
+                        {e.location ? ` · ${e.location}` : ""}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="pt-3 border-t border-brand-border">
               <div className="flex items-center gap-2 mb-1 text-brand-brown">
                 <MapPin className="w-4 h-4" />
-                <span className="text-sm font-medium">Pick up here</span>
+                <span className="text-sm font-medium">{resolvedPickup.kind === "event" ? "Pick up at the event" : "Pick up here"}</span>
               </div>
-              <p className="text-sm text-brand-text">{PICKUP_ADDRESS}</p>
-              <a
-                href={GOOGLE_MAPS_DIRECTIONS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1 inline-block text-sm text-brand-brown hover:underline"
-              >
-                Get directions
-              </a>
-            </div>
-            <div className="pt-3 border-t border-brand-border">
-              <FulfillmentCalendar
-                title="Choose your pickup date"
-                windows={getAvailableWindows("pickup", now, blockedDates)}
-                selectedDate={fulfillment.pickup.date}
-                onSelect={(d) => setFulfillmentDate("pickup", d)}
-              />
+              {resolvedPickup.kind === "event" ? (
+                <p className="text-sm text-brand-text">{resolvedPickup.label}</p>
+              ) : (
+                <>
+                  <p className="text-sm text-brand-text">{PICKUP_ADDRESS}</p>
+                  <a
+                    href={GOOGLE_MAPS_DIRECTIONS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-block text-sm text-brand-brown hover:underline"
+                  >
+                    Get directions
+                  </a>
+                </>
+              )}
             </div>
           </motion.div>
         )}
