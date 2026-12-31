@@ -22,6 +22,8 @@ type DeliveryStore = {
   /** Date (YYYY-MM-DD) the customer picked on the calendar; null = earliest available. */
   deliveryDate: string | null;
   pickupDate: string | null;
+  /** Event chosen for pickup on pickupDate; null = pickup at the bakery. */
+  pickupEventId: string | null;
   billingAddress: ShippingAddress;
   deliveryAddress: ShippingAddress;
   deliveryAddressSameAsBilling: boolean;
@@ -30,6 +32,7 @@ type DeliveryStore = {
 
   setDeliveryType: (type: DeliveryType) => void;
   setFulfillmentDate: (type: "delivery" | "pickup", date: string) => void;
+  setPickupEvent: (eventId: string | null) => void;
   setBillingAddress: (patch: Partial<ShippingAddress>) => void;
   setDeliveryAddress: (patch: Partial<ShippingAddress>) => void;
   setDeliveryAddressSameAsBilling: (same: boolean) => void;
@@ -44,6 +47,7 @@ export const useDeliveryStore = create<DeliveryStore>()(
       selectedType: "pickup",
       deliveryDate: null,
       pickupDate: null,
+      pickupEventId: null,
       billingAddress: EMPTY_ADDRESS,
       deliveryAddress: EMPTY_ADDRESS,
       deliveryAddressSameAsBilling: true,
@@ -51,7 +55,9 @@ export const useDeliveryStore = create<DeliveryStore>()(
       shippingAddressSameAsBilling: true,
 
       setDeliveryType: (type) => set({ selectedType: type }),
-      setFulfillmentDate: (type, date) => set(type === "delivery" ? { deliveryDate: date } : { pickupDate: date }),
+      setFulfillmentDate: (type, date) =>
+        set(type === "delivery" ? { deliveryDate: date } : { pickupDate: date, pickupEventId: null }),
+      setPickupEvent: (eventId) => set({ pickupEventId: eventId }),
       setBillingAddress: (patch) => set((state) => ({ billingAddress: { ...state.billingAddress, ...patch } })),
       setDeliveryAddress: (patch) => set((state) => ({ deliveryAddress: { ...state.deliveryAddress, ...patch } })),
       setDeliveryAddressSameAsBilling: (same) => set({ deliveryAddressSameAsBilling: same }),
@@ -62,6 +68,7 @@ export const useDeliveryStore = create<DeliveryStore>()(
           selectedType: "pickup",
           deliveryDate: null,
           pickupDate: null,
+          pickupEventId: null,
           billingAddress: EMPTY_ADDRESS,
           deliveryAddress: EMPTY_ADDRESS,
           deliveryAddressSameAsBilling: true,
