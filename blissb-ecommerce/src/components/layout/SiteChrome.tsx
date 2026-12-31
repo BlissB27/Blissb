@@ -9,7 +9,7 @@ import { NewsletterDiscountModal } from "@/components/NewsletterDiscountModal";
 import { SeasonalDecorations } from "@/components/SeasonalDecorations";
 import { useSeasonalTheme } from "@/hooks/useSeasonalTheme";
 import { useHydrated } from "@/hooks/useHydrated";
-import { isStoreClosed, STORE_CLOSED_MESSAGE } from "@/lib/storeClosure";
+import { showHolidayNotice, HOLIDAY_NOTICE } from "@/lib/storeClosure";
 
 // Routes that are part of the paid checkout flow get a distraction-free shell —
 // no header nav, no footer, no cart drawer, no newsletter popup — matching how
@@ -23,7 +23,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   // el checkout se mantiene sin distracciones.
   const { decoration } = useSeasonalTheme();
   const hydrated = useHydrated();
-  const closed = hydrated && isStoreClosed();
+  const closed = hydrated && showHolidayNotice();
 
   if (isDistractionFree) {
     // /checkout renders its own logo inline (above the total, Stripe-style)
@@ -41,7 +41,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     <>
       {closed && (
         <div className="relative z-50 bg-brand-brown text-white text-center text-sm px-4 py-2">
-          {STORE_CLOSED_MESSAGE}
+          {HOLIDAY_NOTICE}
         </div>
       )}
       <ParallaxFooter>
