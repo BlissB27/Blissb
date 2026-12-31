@@ -490,6 +490,8 @@ export default function CheckoutPage() {
     deliveryAddressSameAsBilling,
     shippingAddress,
     shippingAddressSameAsBilling,
+    deliveryDate,
+    pickupDate,
     setBillingAddress,
   } = useDeliveryStore();
 
@@ -522,7 +524,7 @@ export default function CheckoutPage() {
   const processingFee = calculateProcessingFee(subtotal - discountAmount + deliveryFee + taxAmount);
   const total = subtotal - discountAmount + deliveryFee + taxAmount + processingFee;
 
-  const fulfillment = getFulfillmentOptions(new Date(), blockedDates);
+  const fulfillment = getFulfillmentOptions(new Date(), blockedDates, { delivery: deliveryDate, pickup: pickupDate });
 
   useEffect(() => {
     if (!hydrated) return;
