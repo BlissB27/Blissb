@@ -53,7 +53,7 @@ export default function PrivacyPage() {
         <Section title="3. How we use your information">
           <ul className="list-disc pl-5 space-y-1">
             <li>To prepare, confirm, and fulfill your order, and to contact you about it</li>
-            <li>To calculate accurate local delivery pricing based on distance from our bakery</li>
+            <li>To calculate accurate local delivery pricing based on distance from our pickup location</li>
             <li>To send you a receipt and order confirmation by email</li>
             <li>To send you newsletter or promotional emails, only if you&apos;ve opted in — you can unsubscribe at any time</li>
             <li>To keep the Site secure and prevent fraud or abuse</li>
