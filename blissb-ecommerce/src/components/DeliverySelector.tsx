@@ -231,7 +231,7 @@ export function DeliverySelector({ subtotal, shippingCost, blockedDates = [], on
                       resolvedPickup.kind === "bakery" ? "border-brand-brown bg-brand-brown/5" : "border-brand-border bg-white hover:border-brand-brown/40"
                     }`}
                   >
-                    <span className="block font-medium text-brand-text">At our bakery</span>
+                    <span className="block font-medium text-brand-text">Local pickup</span>
                     <span className="block text-brand-muted">{fulfillment.pickup.window}</span>
                   </button>
                 )}
