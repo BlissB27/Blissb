@@ -19,6 +19,9 @@ const EMPTY_ADDRESS: ShippingAddress = { street: "", city: "", state: "", zip: "
 // Pickup needs no address at all — the bakery's own address is shown instead (not collected).
 type DeliveryStore = {
   selectedType: DeliveryType;
+  /** Date (YYYY-MM-DD) the customer picked on the calendar; null = earliest available. */
+  deliveryDate: string | null;
+  pickupDate: string | null;
   billingAddress: ShippingAddress;
   deliveryAddress: ShippingAddress;
   deliveryAddressSameAsBilling: boolean;
@@ -26,6 +29,7 @@ type DeliveryStore = {
   shippingAddressSameAsBilling: boolean;
 
   setDeliveryType: (type: DeliveryType) => void;
+  setFulfillmentDate: (type: "delivery" | "pickup", date: string) => void;
   setBillingAddress: (patch: Partial<ShippingAddress>) => void;
   setDeliveryAddress: (patch: Partial<ShippingAddress>) => void;
   setDeliveryAddressSameAsBilling: (same: boolean) => void;
@@ -38,6 +42,8 @@ export const useDeliveryStore = create<DeliveryStore>()(
   persist(
     (set) => ({
       selectedType: "pickup",
+      deliveryDate: null,
+      pickupDate: null,
       billingAddress: EMPTY_ADDRESS,
       deliveryAddress: EMPTY_ADDRESS,
       deliveryAddressSameAsBilling: true,
@@ -45,6 +51,7 @@ export const useDeliveryStore = create<DeliveryStore>()(
       shippingAddressSameAsBilling: true,
 
       setDeliveryType: (type) => set({ selectedType: type }),
+      setFulfillmentDate: (type, date) => set(type === "delivery" ? { deliveryDate: date } : { pickupDate: date }),
       setBillingAddress: (patch) => set((state) => ({ billingAddress: { ...state.billingAddress, ...patch } })),
       setDeliveryAddress: (patch) => set((state) => ({ deliveryAddress: { ...state.deliveryAddress, ...patch } })),
       setDeliveryAddressSameAsBilling: (same) => set({ deliveryAddressSameAsBilling: same }),
@@ -53,6 +60,8 @@ export const useDeliveryStore = create<DeliveryStore>()(
       resetDelivery: () =>
         set({
           selectedType: "pickup",
+          deliveryDate: null,
+          pickupDate: null,
           billingAddress: EMPTY_ADDRESS,
           deliveryAddress: EMPTY_ADDRESS,
           deliveryAddressSameAsBilling: true,
