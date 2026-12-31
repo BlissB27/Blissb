@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
       );
       if (!quote.eligible) {
         return NextResponse.json(
-          { error: 'This address is outside our 25-mile delivery radius. Please choose shipping or in-store pickup instead.' },
+          { error: 'This address is outside our 25-mile delivery radius. Please choose shipping or local pickup instead.' },
           { status: 400 }
         );
       }
