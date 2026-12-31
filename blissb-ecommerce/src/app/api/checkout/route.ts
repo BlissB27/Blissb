@@ -6,6 +6,8 @@ import { getDeliveryQuote, FREE_SHIPPING_SUBTOTAL_THRESHOLD } from '@/lib/delive
 import { validateCoupon } from '@/lib/coupons';
 import { validateAndPriceItems } from '@/lib/orderValidation';
 import { buildTaxAddress, calculateOrderTax } from '@/lib/stripeTax';
+import { getAvailableWindows } from '@/lib/deliverySchedule';
+import { getBlockedDates } from '@/services/blockedDates';
 import { isStoreClosed, STORE_CLOSED_MESSAGE } from '@/lib/storeClosure';
 
 const SHIPPING_COST = 15;
@@ -42,6 +44,18 @@ export async function POST(request: NextRequest) {
         { error: 'Cart is empty' },
         { status: 400 }
       );
+    }
+
+    // La fecha de delivery/pickup debe ser una fecha realmente disponible (calendario
+    // del checkout), nunca una arbitraria enviada por el cliente.
+    if (deliveryInfo?.type === 'delivery' || deliveryInfo?.type === 'pickup') {
+      const open = getAvailableWindows(deliveryInfo.type, new Date(), await getBlockedDates());
+      if (!open.some((w) => w.date === deliveryInfo.date)) {
+        return NextResponse.json(
+          { error: 'That date is no longer available. Please choose another date.' },
+          { status: 400 }
+        );
+      }
     }
 
     // Validar información del cliente

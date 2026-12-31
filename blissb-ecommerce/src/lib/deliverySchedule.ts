@@ -61,6 +61,34 @@ const isTueFri = (weekday: string) => ["Tuesday", "Wednesday", "Thursday", "Frid
 const isOpenDay = (type: FulfillmentType, weekday: string) =>
   isTueFri(weekday) || (type === "pickup" && weekday === "Saturday");
 
+/** Every open delivery/pickup date in the next `horizonDays`, earliest first. */
+export function getAvailableWindows(
+  type: FulfillmentType,
+  now: Date = new Date(),
+  blockedDates: string[] = [],
+  horizonDays = 60
+): FulfillmentWindow[] {
+  const blocked = new Set(blockedDates);
+  const bakeryNow = getBakeryLocalParts(now);
+  const cutoffPassedToday =
+    bakeryNow.hour > CUTOFF_HOUR || (bakeryNow.hour === CUTOFF_HOUR && bakeryNow.minute > 0);
+  const windows: FulfillmentWindow[] = [];
+  for (let offset = 0; offset <= horizonDays; offset++) {
+    const { dateISO, weekday } = dateStringForOffset(bakeryNow.dateISO, offset);
+    if (blocked.has(dateISO)) continue;
+    if (!isOpenDay(type, weekday)) continue;
+    if (offset === 0 && cutoffPassedToday) continue;
+    windows.push({
+      type,
+      date: dateISO,
+      dayName: weekday,
+      window: type === "delivery" ? "2:00 PM - 6:00 PM" : "6:00 PM - 8:00 PM",
+      isToday: offset === 0,
+    });
+  }
+  return windows;
+}
+
 function findNextWindow(type: FulfillmentType, now: Date, blockedDates: Set<string>): FulfillmentWindow {
   const bakeryNow = getBakeryLocalParts(now);
   const cutoffPassedToday =
@@ -98,14 +126,27 @@ export type FulfillmentOptions = {
   pickup: FulfillmentWindow;
 };
 
+export type ChosenDates = { delivery?: string | null; pickup?: string | null };
+
+// If the customer picked a date from the calendar and it is still open, use it;
+// otherwise fall back to the earliest available slot.
 export function getFulfillmentOptions(
   now: Date = new Date(),
-  blockedDates: string[] = []
+  blockedDates: string[] = [],
+  chosen: ChosenDates = {}
 ): FulfillmentOptions {
   const blocked = new Set(blockedDates);
+  const pick = (type: FulfillmentType) => {
+    const wanted = chosen[type];
+    if (wanted) {
+      const match = getAvailableWindows(type, now, blockedDates).find((w) => w.date === wanted);
+      if (match) return match;
+    }
+    return findNextWindow(type, now, blocked);
+  };
   return {
     shippingAvailable: true,
-    delivery: findNextWindow("delivery", now, blocked),
-    pickup: findNextWindow("pickup", now, blocked),
+    delivery: pick("delivery"),
+    pickup: pick("pickup"),
   };
 }

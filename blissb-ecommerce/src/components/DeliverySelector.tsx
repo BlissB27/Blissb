@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AddressFields } from "@/components/AddressFields";
 import { useDeliveryStore, type DeliveryType, type ShippingAddress } from "@/store/deliveryStore";
-import { getFulfillmentOptions } from "@/lib/deliverySchedule";
+import { getAvailableWindows, getFulfillmentOptions } from "@/lib/deliverySchedule";
+import { FulfillmentCalendar } from "@/components/FulfillmentCalendar";
 import { PICKUP_ADDRESS } from "@/lib/bakeryLocation";
 import { isAddressComplete, joinAddress } from "@/lib/address";
 import { AlertCircle, CheckCircle2, MapPin, Package, ShoppingBag, Truck, type LucideIcon } from "lucide-react";
@@ -62,6 +63,9 @@ export function DeliverySelector({ subtotal, shippingCost, blockedDates = [], on
     shippingAddress,
     shippingAddressSameAsBilling,
     setDeliveryType,
+    deliveryDate,
+    pickupDate,
+    setFulfillmentDate,
     setDeliveryAddress,
     setDeliveryAddressSameAsBilling,
     setShippingAddress,
@@ -71,7 +75,8 @@ export function DeliverySelector({ subtotal, shippingCost, blockedDates = [], on
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [isQuoting, setIsQuoting] = useState(false);
 
-  const fulfillment = getFulfillmentOptions(new Date(), blockedDates);
+  const now = new Date();
+  const fulfillment = getFulfillmentOptions(now, blockedDates, { delivery: deliveryDate, pickup: pickupDate });
   const shipDate = getNextShipDate(new Date());
 
   // Defaults to the billing address collected up top — only the override
@@ -194,10 +199,12 @@ export function DeliverySelector({ subtotal, shippingCost, blockedDates = [], on
               </a>
             </div>
             <div className="pt-3 border-t border-brand-border">
-              <p className="text-xs text-brand-muted mb-0.5">Pickup</p>
-              <p className="text-sm font-medium text-brand-text">
-                {formatWindowDate(fulfillment.pickup.date, fulfillment.pickup.isToday)}, {fulfillment.pickup.window}
-              </p>
+              <FulfillmentCalendar
+                title="Choose your pickup date"
+                windows={getAvailableWindows("pickup", now, blockedDates)}
+                selectedDate={fulfillment.pickup.date}
+                onSelect={(d) => setFulfillmentDate("pickup", d)}
+              />
             </div>
           </motion.div>
         )}
@@ -270,10 +277,12 @@ export function DeliverySelector({ subtotal, shippingCost, blockedDates = [], on
             </div>
 
             <div className="pt-3 border-t border-brand-border">
-              <p className="text-xs text-brand-muted mb-0.5">Estimated delivery</p>
-              <p className="text-sm font-medium text-brand-text">
-                {formatWindowDate(fulfillment.delivery.date, fulfillment.delivery.isToday)}, {fulfillment.delivery.window}
-              </p>
+              <FulfillmentCalendar
+                title="Choose your delivery date"
+                windows={getAvailableWindows("delivery", now, blockedDates)}
+                selectedDate={fulfillment.delivery.date}
+                onSelect={(d) => setFulfillmentDate("delivery", d)}
+              />
             </div>
           </motion.div>
         )}
