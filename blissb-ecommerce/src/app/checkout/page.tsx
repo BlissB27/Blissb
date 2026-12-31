@@ -22,6 +22,7 @@ import { calculateProcessingFee } from '@/lib/orderFees';
 import { getProductImageSrc } from '@/lib/productImage';
 import { toSentenceCase } from '@/lib/text';
 import { isAddressComplete, joinAddress } from '@/lib/address';
+import { isStoreClosed, STORE_CLOSED_MESSAGE } from '@/lib/storeClosure';
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
@@ -688,6 +689,17 @@ export default function CheckoutPage() {
       couponCode: appliedCoupon?.code,
     };
   };
+
+  if (hydrated && isStoreClosed()) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-brand-bg px-6">
+        <div className="text-center max-w-md">
+          <p className="text-brand-text mb-6">{STORE_CLOSED_MESSAGE}</p>
+          <Link href="/" className="underline text-brand-brown">Back to the shop</Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!hydrated || isLoading) {
     return (
