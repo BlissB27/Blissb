@@ -7,8 +7,9 @@ import { validateCoupon } from '@/lib/coupons';
 import { validateAndPriceItems } from '@/lib/orderValidation';
 import { buildTaxAddress, calculateOrderTax } from '@/lib/stripeTax';
 import { getAvailableWindows } from '@/lib/deliverySchedule';
+import { getAllEvents } from '@/services/events';
+import { toPickupEvents } from '@/lib/pickupEvents';
 import { getBlockedDates } from '@/services/blockedDates';
-import { isStoreClosed, STORE_CLOSED_MESSAGE } from '@/lib/storeClosure';
 
 const SHIPPING_COST = 15;
 
@@ -32,9 +33,6 @@ async function validateDeliveryFee(
 }
 
 export async function POST(request: NextRequest) {
-  if (isStoreClosed()) {
-    return NextResponse.json({ error: STORE_CLOSED_MESSAGE }, { status: 403 });
-  }
   try {
     const { items, customerInfo, deliveryInfo, deliveryAddress, shippingAddress, billingAddress, couponCode, specialMessage } = await request.json();
 
@@ -47,10 +45,18 @@ export async function POST(request: NextRequest) {
     }
 
     // La fecha de delivery/pickup debe ser una fecha realmente disponible (calendario
-    // del checkout), nunca una arbitraria enviada por el cliente.
+    // del checkout), nunca una arbitraria enviada por el cliente. El pickup también puede
+    // ser en un evento: en ese caso la fecha, la hora y el lugar deben coincidir con el evento.
     if (deliveryInfo?.type === 'delivery' || deliveryInfo?.type === 'pickup') {
       const open = getAvailableWindows(deliveryInfo.type, new Date(), await getBlockedDates());
-      if (!open.some((w) => w.date === deliveryInfo.date)) {
+      let valid = open.some((w) => w.date === deliveryInfo.date);
+      if (deliveryInfo.type === 'pickup' && deliveryInfo.address) {
+        const events = toPickupEvents(await getAllEvents());
+        valid = events.some(
+          (e) => e.date === deliveryInfo.date && e.label === deliveryInfo.address && e.window === deliveryInfo.time
+        );
+      }
+      if (!valid) {
         return NextResponse.json(
           { error: 'That date is no longer available. Please choose another date.' },
           { status: 400 }
