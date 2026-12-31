@@ -27,7 +27,7 @@ export default function TermsPage() {
 
         <Section title="1. Who we are">
           <p>
-            Bliss-B Desserts (&quot;Bliss-B,&quot; &quot;we,&quot; &quot;us&quot;) is a home bakery based in
+            Bliss-B Desserts (&quot;Bliss-B,&quot; &quot;we,&quot; &quot;us&quot;) is a small dessert business based in
             Braselton. These Terms of Service govern your use of blissbbakery.com (the
             &quot;Site&quot;) and any order you place through it.
           </p>
@@ -52,7 +52,7 @@ export default function TermsPage() {
               Policies
             </Link>{" "}
             page, which is part of these Terms. Delivery fees are calculated by real driving distance from our
-            bakery. We ship nationwide within the United States via UPS, every Monday.
+            pickup location. We ship nationwide within the United States via UPS, every Monday.
           </p>
         </Section>
 
